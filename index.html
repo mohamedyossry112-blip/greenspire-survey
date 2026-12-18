@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>GreenSpire – معاينة المواقع</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3f7a2a">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GreenSpire">
+<link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
+<script src="libs/docx.js"></script>
+<script src="libs/jspdf.js"></script>
+<script src="libs/html2canvas.js"></script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f8f4;--card:#fff;--tx:#1c2118;--mut:#5d6657;--ln:#d9e0d3;--ac:#3f7a2a;--acx:#fff;--soft:#e8f3e0;--dng:#b3261e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121611;--card:#1b211a;--tx:#e8ede4;--mut:#9aa693;--ln:#2e382c;--ac:#8cff70;--acx:#10200a;--soft:#243020;--dng:#ff8a80}}
+:root[data-theme="dark"]{--bg:#121611;--card:#1b211a;--tx:#e8ede4;--mut:#9aa693;--ln:#2e382c;--ac:#8cff70;--acx:#10200a;--soft:#243020;--dng:#ff8a80;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 "Segoe UI",Tahoma,Arial,sans-serif}
+main{max-width:720px;margin:0 auto;padding:14px 14px 90px}
+h1{font-size:20px;margin:6px 0 2px;color:var(--ac)}h2{font-size:16px;margin:0 0 10px}
+.sub{color:var(--mut);font-size:13px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:14px;margin:0 0 14px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 3px}
+input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:9px 10px}
+textarea{min-height:60px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--ln);background:var(--card);color:var(--tx);padding:9px 14px}
+.pri{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:600}
+.dng{color:var(--dng)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+details.pt{border:1px solid var(--ln);border-radius:10px;margin:0 0 10px;background:var(--card)}
+details.pt>summary{padding:12px 14px;cursor:pointer;font-weight:600;background:var(--soft);border-radius:10px;list-style-position:inside}
+details.pt>div{padding:4px 14px 14px}
+.ph{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ph figure{margin:0;width:120px}.ph img{width:120px;height:90px;object-fit:cover;border-radius:6px;display:block}
+.ph input{padding:4px 6px;font-size:12px;margin-top:3px}.ph button{padding:2px 8px;font-size:12px;margin-top:3px}
+.stat{position:fixed;bottom:calc(8px + env(safe-area-inset-bottom,0px));inset-inline-start:12px;font-size:12px;color:var(--mut);background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:3px 10px}
+.msg{font-size:13px;color:var(--mut);margin:6px 0}
+.pdfmode #rep{display:block;position:absolute;left:-10000px;top:0;width:720px;padding:16px;background:#fff;color:#000;--tx:#000;--ln:#bbb;--soft:#e8f3e0;--ac:#3f7a2a;--mut:#444}
+.co{display:grid;grid-template-columns:1fr 1fr;gap:10px}.big{padding:22px 10px;font-size:20px;border-radius:12px}.lh{font-size:14px;margin:16px 0 0;color:var(--ac)}.ck{display:flex;gap:8px;align-items:center;color:var(--tx);font-size:15px;margin:6px 0}.ck input{width:auto}.grp{margin-top:10px}.subc{border:1px solid var(--ln);border-inline-start:4px solid var(--ac);border-radius:8px;padding:8px 10px 10px;margin:8px 0;background:var(--bg)}.subb{border-inline-start:3px solid var(--ac);padding-inline-start:8px;margin:10px 0}#rep h4{margin:12px 0 4px;font-size:13px}
+.vr{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln);font-size:14px}
+#rep{display:none}.repmode main,.repmode .stat{display:none}.repmode #rep{display:block;max-width:760px;margin:0 auto;padding:14px 14px 40px}
+#rep h1{font-size:22px}#rep h2{border-bottom:2px solid var(--ac);padding-bottom:3px;margin-top:22px}#rep h3{margin:18px 0 6px;font-size:15px}
+#rep table{width:100%;border-collapse:collapse;font-size:13px}#rep th,#rep td{border:1px solid var(--ln);padding:5px 8px;text-align:start;vertical-align:top}#rep th{width:36%;background:var(--soft)}
+.ph2{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.ph2 figure{margin:0;width:23%;break-inside:avoid}.lay{margin:8px 0;break-inside:avoid}.lay img{width:100%;display:block}.rq{white-space:pre-wrap;margin:6px 0}.ph2 img{width:100%;display:block;border-radius:4px}.ph2 figcaption{font-size:11px;color:var(--mut)}
+@media print{:root:not([data-theme="light"]),:root[data-theme="dark"]{--bg:#fff;--card:#fff;--tx:#000;--mut:#444;--ln:#bbb;--ac:#3f7a2a;--soft:#e8f3e0}.noprint{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<main>
+<h1>GreenSpire – معاينة المواقع</h1>
+<p class="sub">GreenSpire · سجّل بيانات الموقع وصدّر تقرير Word أو PDF. البيانات تُحفظ تلقائيًا على هذا الجهاز وتعمل بدون إنترنت.</p>
+<div id="app"></div>
+</main>
+<div id="rep"></div>
+<div class="stat" id="stat">جاهز</div>
+<script>
+"use strict";
+const LB={
+ name:{ar:"اسم المكان",en:"Site name"},industry:{ar:"النشاط / الصناعة",en:"Industry / activity"},
+ cnt:{ar:"عدد نقاط القياس المطلوبة",en:"Required measuring points"},types:{ar:"أنواع نقاط القياس",en:"Measuring point types"},
+ kwh:{ar:"استهلاك المكان (kWh)",en:"Site consumption (kWh)"},price:{ar:"السعر (ج.م / kWh)",en:"Price (EGP / kWh)"},
+ others:{ar:"استهلاكات أخرى",en:"Other consumptions"},
+ pname:{ar:"اسم نقطة القياس",en:"Measuring point name"},ctype:{ar:"نوع الاستهلاك",en:"Consumption type"},
+ volt:{ar:"أعلى جهد (V)",en:"Max voltage (V)"},ph:{ar:"عدد الفازات",en:"Phases"},amp:{ar:"أعلى تيار (A)",en:"Max current (A)"},
+ cable:{ar:"قطر الكابل (مم)",en:"Cable diameter (mm)"},pw:{ar:"الباور (kW)",en:"Power (kW)"},
+ meter:{ar:"عداد مركّب",en:"Meter installed"},mread:{ar:"آخر قراءة",en:"Last reading"},
+ ct:{ar:"CT مركّب على الفازات",en:"CT on phases"},ctv:{ar:"قيمة الـ CT (مثال 200/5)",en:"CT ratio (e.g. 200/5)"},
+ mode:{ar:"الرغبة",en:"Requirement"},m1:{ar:"مراقبة فقط",en:"Monitoring only"},m2:{ar:"مراقبة وتحكم",en:"Monitoring and control"},
+ notes:{ar:"ملاحظات",en:"Notes"},yes:{ar:"نعم",en:"Yes"},no:{ar:"لا",en:"No"},
+ photos:{ar:"الصور",en:"Photos"},title:{ar:"تقرير معاينة موقع – Electrex",en:"Site Survey Report – Electrex"},
+ site:{ar:"بيانات الموقع",en:"Site details"},pts:{ar:"نقاط القياس",en:"Measuring points"},date:{ar:"التاريخ",en:"Date"},req:{ar:"طلب العميل",en:"Customer requirement"},layout:{ar:"مخطط المصنع (Factory Layout)",en:"Factory Layout"}
+};
+const TYPES=["إضاءة","تكييف","مضخة","محرك","لوحة رئيسية","مصعد","مولد","ورشة / ماكينات","سخان","أخرى"];
+const blank=()=>({co:"electrex",vid:"v"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),lang:"ar",site:{req:"",layout:[],name:"",industry:"",cnt:"",types:"",kwh:"",price:"",others:""},points:[]});
+const newPt=()=>({id:Date.now()+Math.random(),kind:"",ph:"3",mode:"1",photos:[]});
+let S=blank();
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const stat=t=>{$("#stat").textContent=t};
+/* storage */
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open("es",1);r.onupgradeneeded=()=>r.result.createObjectStore("k");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function load(){try{const d=await idb();return await new Promise(r=>{const q=d.transaction("k").objectStore("k").get("s");q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}catch(e){return null}}
+const txtOnly=()=>({...S,site:{...S.site,layout:[]},points:S.points.map(p=>{const q={...p,photos:[]};for(const k in q)if(k.endsWith("_ph"))q[k]=[];return q})});
+let tm,cTm;function saveLocal(){stat("جارٍ الحفظ…");clearTimeout(tm);tm=setTimeout(async()=>{
+ try{const d=await idb();await new Promise((res,rej)=>{const t=d.transaction("k","readwrite");S.ts=Date.now();const os=t.objectStore("k");os.put(S,"s");if(S.site.name||S.points.length||(S.site.req&&S.site.req.length))os.put(S,"v:"+S.vid);t.oncomplete=res;t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)});stat("تم الحفظ على الجهاز ✓");listVisits()}
+ catch(e){try{localStorage.setItem("es_txt",JSON.stringify(txtOnly()));stat("حُفظ النص فقط على الجهاز")}catch(x){stat(CL?"الحفظ على الجهاز غير متاح – يُحفظ على حسابك":"تعذّر الحفظ على الجهاز")}}},400)}
+function save(){saveLocal();clearTimeout(cTm);cTm=setTimeout(sync,3000)}
+/* account (cloud) */
+let CL=null,CV=[],CS="جارٍ الاتصال بحسابك…",syncing=false,again=false;
+const cst=t=>{CS=t;const e=$("#cst");if(e)e.textContent=t};
+const blobOf=d=>{const b=atob(d.split(",")[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Blob([u],{type:"image/jpeg"})};
+const isPh=a=>Array.isArray(a)&&a.length&&a.every(f=>f&&typeof f==="object"&&("d" in f||"id" in f)&&"w" in f);
+const allArrs=S=>{const out=[];const w=o=>{if(!o||typeof o!=="object")return;if(isPh(o)){out.push(o);return}for(const k in o)w(o[k])};w(S);return out};
+const photoArrays=p=>{const a=[p.photos];for(const k in p)if(k.endsWith("_ph"))a.push(p[k]);return a};
+async function cloudInit(){
+ try{if(typeof claude==="undefined")throw 0;
+  const db=await claude.use("db"),us=await claude.use("user"),as=await claude.use("assets");let uid=null;try{uid=us&&await us.id()}catch(e){}
+  if(!db){cst("الحفظ المشترك غير متاح هنا (افتح الصفحة من داخل Claude وأنت مسجّل دخول).");return}
+  CL={db,uid,as,path:"visits"};cst("متصل بالحفظ المشترك ✓");await migrate();await listVisits();
+  if(S.points.length||S.site.name)sync();
+ }catch(e){cst("الحفظ على الحساب غير متاح هنا.")}
+}
+async function migrate(){if(!CL.uid)return;try{const old=await CL.db.collection("data/users/"+CL.uid+"/lists/visits").get();if(!old.docs.length)return;const cur=await CL.db.collection(CL.path).get(),have=new Set(cur.docs.map(d=>d.id));for(const d of old.docs)if(!have.has(d.id))await CL.db.doc(CL.path+"/"+d.id).set(d.data())}catch(e){}}
+async function idbAll(){const d=await idb();return new Promise(r=>{const out=[],q=d.transaction("k").objectStore("k").openCursor();q.onsuccess=()=>{const c=q.result;if(c){if(String(c.key).startsWith("v:"))out.push(c.value);c.continue()}else r(out)};q.onerror=()=>r(out)})}
+async function listVisits(){const loc=async()=>(await idbAll()).map(v=>({...v,id:v.vid}));
+ try{if(CL){const q=await CL.db.collection(CL.path).get();CV=q.docs.map(d=>({...d.data(),id:d.id}))}else CV=await loc();CV.sort((a,b)=>(b.ts||0)-(a.ts||0));renderVisits()}
+ catch(e){try{CV=await loc();renderVisits()}catch(x){}}}
+function strip(){const c=JSON.parse(JSON.stringify(S));for(const a of allArrs(c)){const k=a.filter(f=>f.id).map(f=>({id:f.id,w:f.w,h:f.h,cap:f.cap||""}));a.splice(0,a.length,...k)}c.ts=Date.now();return c}
+async function sync(){
+ if(!CL)return;if(syncing){again=true;return}syncing=true;cst("جارٍ الحفظ على حسابك…");
+ try{
+  if(CL.as)for(const a of allArrs(S))for(const f of a){if(f.d&&!f.id){try{f.id=(await CL.as.upload(blobOf(f.d))).id}catch(e){}}}
+  await CL.db.doc(CL.path+"/"+S.vid).set(strip());
+  cst("تم الحفظ على حسابك ✓ "+new Date().toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"}));
+  saveLocal();await listVisits();
+ }catch(e){cst("تعذّر الحفظ على الحساب ("+(e.code||e.message||"")+") – البيانات على الجهاز")}
+ syncing=false;if(again){again=false;sync()}
+}
+function renderVisits(){const e=$("#vis");if(!e)return;e.innerHTML=CV.length?CV.map(v=>`<div class="vr"><span><b>${v.co==="loxone"?"Loxone":"Electrex"}</b> · ${esc(v.site&&v.site.name||"بدون اسم")} · ${v.ts?new Date(v.ts).toLocaleDateString("ar-EG"):""}${v.id===S.vid&&VIEW==="visit"?" (الحالية)":""}</span><span><button data-vo="${esc(v.id)}">فتح</button> <button class="dng" data-vd="${esc(v.id)}">حذف</button></span></div>`).join(""):'<p class="msg">لا توجد زيارات محفوظة على هذا الجهاز بعد.</p>'}
+const reqCard=()=>`<section class="card"><h2>طلب العميل (Requirement)</h2><textarea data-s="req" style="min-height:90px" placeholder="ما المطلوب من العميل؟">${esc(S.site.req)}</textarea></section>`;
+const layCard=()=>`<section class="card"><h2>Factory Layout</h2><div class="bar"><button data-cam="L">📷 التقاط صورة</button><button data-gal="L">🖼️ اختيار من الجهاز</button></div><div class="ph">${(S.site.layout||[]).map((f,j)=>`<figure><img src="${f.d||"/_blob/"+f.id}" alt=""><button class="dng" data-ldel="${j}">حذف</button></figure>`).join("")}</div></section>`;
+const visCard=()=>`<section class="card"><h2>الزيارات المحفوظة</h2>${typeof claude!=="undefined"?`<div class="msg" id="cst">${esc(CS)}</div>`:""}<div id="vis"></div>${CL?'<div class="bar"><button id="cs">حفظ على الحساب الآن</button></div>':""}</section>`;
+async function hydrate(src){
+ for(const a of allArrs(src))for(const f of a){if(!f.d&&f.id){try{f.d=await new Promise((res,rej)=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>{const c=document.createElement("canvas");c.width=i.naturalWidth;c.height=i.naturalHeight;c.getContext("2d").drawImage(i,0,0);res(c.toDataURL("image/jpeg",.8))};i.onerror=rej;i.src="/_blob/"+f.id})}catch(e){}}}
+}
+/* ui */
+const fld=(l,attr,v,type="text",extra="")=>`<label>${l}</label><input type="${type}" ${extra} ${attr} value="${esc(v)}">`;
+const YN=[["1","نعم","Yes"],["0","لا","No"]];
+const O={
+ kind:[["el","كهرباء","Electricity"],["wa","مياه","Water"],["ga","غاز","Gas"],["ex","عامل خارجي","Environmental parameter"]],
+ ph:[["1","فاز واحد","1 phase"],["3","3 فاز","3 phases"]],
+ mode:[["1","مراقبة فقط","Monitoring only"],["2","مراقبة وتحكم","Monitoring and control"]],
+ fway:[["mrtu","Modbus RTU (RS-485)","Modbus RTU (RS-485)"],["mtcp","Modbus TCP","Modbus TCP"],["pulse","Pulse","Pulse output"],["ma","4-20 mA","4-20 mA"],["mbus","M-Bus","M-Bus"],["oth","أخرى","Other"]],
+ etype:[["temp","حرارة","Temperature"],["hum","رطوبة","Humidity"],["air","جودة هواء","Air quality"],["leak","حساس تسريب مياه","Water leak sensor"],["door","حالة باب","Door status"],["other","أخرى","Other"]],
+ soft:[["ours","يرغب في برنامجنا","Wants our software"],["theirs","نحن نرسل البيانات لبرنامجه الخاص","We send the collected data to their own software"]]
+};
+/* [key, ar, en, type(t text,l text+list,n number,y yes/no,s select,a textarea), optsKey, kinds, condition] */
+const F=[
+["ctype","نوع الاستهلاك","Consumption type","l",0,"el"],
+["volt","أعلى جهد (V)","Max voltage (V)","n",0,"el"],
+["ph","عدد الفازات","Phases","s","ph","el"],
+["amp","أعلى تيار (A)","Max current (A)","n",0,"el"],
+["cable","قطر الكابل (مم)","Cable diameter (mm)","n",0,"el"],
+["pw","الباور (kW) لو موجود","Power (kW), if known","n",0,"el"],
+["meter","هل يوجد عداد مركّب؟","Meter installed?","y",0,"el"],
+["mread","آخر قراءة (لو أمكن)","Last reading (if possible)","t",0,"el","meter=1"],
+["ct","هل يوجد CT على الفازات؟","CT installed on the phases?","y",0,"el"],
+["ctv","قيمة الـ CT (مثال 200/5)","CT ratio (e.g. 200/5)","t",0,"el","ct=1"],
+["space","هل يوجد مكان في اللوحة لإضافة عداد جديد؟","Is there space in the panel for a new meter?","y",0,"el"],
+["fcomm","هل توجد وسيلة اتصال متاحة بالفلو ميتر المركّب؟","Does the installed flow meter have an available communication method?","y",0,"wa ga"],
+["fway","وسيلة الاتصال المتاحة","Available communication method","s","fway","wa ga","fcomm=1"],
+["fnote","ملاحظة عن المطلوب (وارفق الصورة)","Note on what is required (photo attached)","a",0,"wa ga","fcomm=1"],
+["fmaker","الشركة المصنّعة للفلو ميتر","Flow meter manufacturer","t",0,"wa ga","fcomm=0"],
+["fmodel","رقم الموديل (Model number)","Model number","t",0,"wa ga","fcomm=0"],
+["fplate","الـ Nameplate – ارفع صورته أو اكتب بياناته","Nameplate (photo or written data)","np",0,"wa ga","fcomm=0"],
+["etype","نوع المراقبة المطلوبة","Required monitoring","s","etype","ex"],
+["eother","حدّد النوع","Specify the type","t",0,"ex","etype=other"],
+["esens","هل يوجد حساس مركّب؟","Is a sensor already installed?","y",0,"ex"],
+["ecomm","وسيلة الاتصال بالحساس","Sensor communication method","t",0,"ex","esens=1"],
+["eplate","الـ Nameplate – ارفع صورته أو اكتب بياناته","Nameplate (photo or written data)","np",0,"ex","esens=1"],
+["ereq","البيانات المطلوبة لاختيار الحساس المناسب (مثال: درجة حرارة المكان، الرطوبة، المدى…)","Data needed to select the right sensor (e.g. site temperature, humidity, range)","a",0,"ex","esens=0"],
+["mode","الرغبة","Requirement","s","mode","*"],
+["pwr","هل يمكن توصيل باور سبلاي من أي نقطة قريبة لتغذية الجهاز؟","Can a power supply be connected nearby to power the device?","y",0,"wa ga ex"],
+["near","هل يوجد جهاز Electrex مركّب بالقرب من هذه النقطة؟","Is an Electrex device installed near this point?","y",0,"*"],
+["dist","المسافة لأقرب جهاز (متر تقريبًا)","Distance to the nearest device (approx. m)","n",0,"*","near=1"],
+["barr","عدد الحواجز (الحوائط) بين النقطة والجهاز","Number of barriers (walls) to the device","n",0,"*","near=1"],
+["net","هل يوجد اتصال إنترنت متاح عند هذه النقطة؟","Is internet available at this point?","y",0,"*"],
+["notes","ملاحظات","Notes","a",0,"*"]
+];
+const vis=(f,p)=>p.kind&&(f[5]==="*"||f[5].split(" ").includes(p.kind))&&(!f[6]||p[f[6].split("=")[0]]==f[6].split("=")[1]);
+const sl=(l,a,v,o)=>`<label>${l}</label><select ${a} data-re="1"><option value="">—</option>${o.map(z=>`<option value="${z[0]}" ${v==z[0]?"selected":""}>${z[1]}</option>`).join("")}</select>`;
+function fh(f,p,i){
+ const a=`data-p="${i}" data-k="${f[0]}"`,v=p[f[0]]??"",ty=f[3];
+ if(ty==="y")return sl(f[1],a,v,YN);
+ if(ty==="s")return sl(f[1],a,v,O[f[4]]);
+ if(ty==="np"){const ph=p[f[0]+"_ph"]||[];return `<label>${f[1]}</label><div class="bar"><button data-cam="${i}.${f[0]}">📷 التقاط صورة</button><button data-gal="${i}.${f[0]}">🖼️ اختيار من الجهاز</button></div><div class="ph">${ph.map((z,j)=>`<figure><img src="${z.d||"/_blob/"+z.id}" alt=""><button class="dng" data-npdel="${i}.${f[0]}.${j}">حذف</button></figure>`).join("")}</div>${ph.length?'<p class="msg">الصورة مرفوعة ✓ مش لازم تكتب. اكتب فقط لو في بيانات إضافية.</p>':'<p class="msg">لو مفيش صورة، اكتب البيانات هنا:</p>'}<textarea data-p="${i}" data-k="${f[0]}">${esc(v)}</textarea>`}
+ if(ty==="a")return `<label>${f[1]}</label><textarea ${a}>${esc(v)}</textarea>`;
+ if(ty==="l")return `<label>${f[1]}</label><input list="tl" ${a} value="${esc(v)}">`;
+ return fld(f[1],a,v,ty==="n"?"number":"text",ty==="n"?'inputmode="decimal"':"");
+}
+function ptHtml(p,i){
+ const a=k=>`data-p="${i}" data-k="${k}"`;
+ return `<details class="pt" open><summary>${i+1}. ${esc(p.name)||"نقطة قياس جديدة"}</summary><div>
+ ${fld("اسم نقطة القياس",a("name"),p.name)}
+ ${sl("نوع المراقبة",a("kind"),p.kind,O.kind)}
+ ${p.kind?`<label>الصور (لوحة البيانات / العداد / الفلو ميتر / الحساس) – لو موجودة</label><div class="bar"><button data-cam="${i}">📷 التقاط صورة</button><button data-gal="${i}">🖼️ اختيار من الجهاز</button></div>
+ <div class="ph">${p.photos.map((f,j)=>`<figure><img src="${f.d||"/_blob/"+f.id}" alt=""><input placeholder="تعليق / بيانات" data-p="${i}" data-j="${j}" data-k="cap" value="${esc(f.cap)}"><button class="dng" data-del="${i}.${j}">حذف</button></figure>`).join("")}</div>
+ ${F.filter(f=>vis(f,p)).map(f=>fh(f,p,i)).join("")}`:'<p class="msg">اختر نوع المراقبة لتظهر باقي الخانات.</p>'}
+ <div class="bar"><button class="dng" data-rm="${i}">حذف النقطة</button></div></div></details>`;
+}
+const SF=[["net_own","هل يمكن توصيل السيستم على شبكة العميل الخاصة؟","Can the system be connected to the customer's own network?","y"],
+["net_inet","هل يوجد اتصال إنترنت متاح؟","Is internet available?","y"],
+["soft","هل يرغب العميل في برنامجنا؟","Software preference","s","soft"],
+["pw_web","Web page","Web page","c","soft=ours"],["pw_eb","Energy Brain software","Energy Brain software","c","soft=ours"],["pw_cl","Energy Brain Cloud","Energy Brain Cloud","c","soft=ours"]];
+const svis=(f,s)=>!f[4]||s[f[4].split("=")[0]]==f[4].split("=")[1];
+function siteNet(){
+ const s=S.site;
+ return `<section class="card"><h2>الشبكة والبرنامج</h2>${SF.filter(f=>svis(f,s)).map(f=>{
+  const a=`data-s="${f[0]}"`;
+  if(f[3]==="y")return sl(f[1],a,s[f[0]],YN);
+  if(f[3]==="s")return sl(f[1],a,s[f[0]],O[f[4]]).replace("<label>","<label>")+(s.soft==="ours"?'<label>المنصات المهتم بها (اختر واحدة أو اثنتين أو الكل)</label>':"");
+  return `<label style="display:flex;gap:8px;align-items:center;color:var(--tx);font-size:15px"><input type="checkbox" style="width:auto" ${a} ${s[f[0]]?"checked":""}> ${f[1]}</label>`;
+ }).join("")}</section>`;
+}
+function renderEx(){
+ const s=S.site,sf=(k,l,t="text",x="")=>fld(l,`data-s="${k}"`,s[k],t,x);
+ $("#app").innerHTML=`<datalist id="tl">${TYPES.map(t=>`<option value="${t}">`).join("")}</datalist>
+ <div class="bar"><button data-home="1">← الرئيسية / اختيار الشركة</button></div>${reqCard()}${visCard()}${siteNet()}
+ <section class="card"><h2>بيانات الموقع</h2>
+ ${sf("name","اسم المكان")}${sf("industry","النشاط / الصناعة")}
+ <div class="g2">${sf("cnt","عدد نقاط القياس المطلوبة","number",'inputmode="numeric"')}${sf("types","أنواع نقاط القياس")}</div>
+ <div class="g2">${sf("kwh","استهلاك المكان (kWh)","number",'inputmode="decimal"')}${sf("price","السعر (ج.م / kWh)","number",'inputmode="decimal"')}</div>
+ <label>استهلاكات أخرى</label><textarea data-s="others">${esc(s.others)}</textarea></section>
+ ${layCard()}
+ <h2>نقاط القياس (${S.points.length})</h2>
+ ${S.points.map(ptHtml).join("")}
+ <div class="bar"><button class="pri" id="add">+ إضافة نقطة قياس</button></div>
+ <section class="card"><h2>التقرير</h2>
+ <label>لغة التقرير</label><select id="lang"><option value="ar" ${S.lang=="ar"?"selected":""}>العربية</option><option value="en" ${S.lang=="en"?"selected":""}>English</option></select>
+ <div class="msg">للتقرير الإنجليزي: انسخ النصوص العربية، الصقها في Claude للترجمة، ثم الصق الرد هنا (مجانًا).</div>
+ <div class="bar"><button id="trc">نسخ النصوص للترجمة</button></div>
+ <textarea id="trp" placeholder="الصق رد Claude هنا (JSON)"></textarea><div class="bar"><button id="trs">حفظ الترجمة</button></div>
+ <div class="bar"><button class="pri" id="exp">تصدير Word</button><button class="pri" id="pdfx">تصدير PDF</button><button id="pdf">معاينة التقرير</button><button id="bk">نسخة احتياطية</button><button id="rs">استرجاع نسخة</button><button class="dng" id="nw">معاينة جديدة</button></div>
+ <input type="file" id="rsf" accept=".json" hidden><div class="msg" id="msg"></div></section>`;renderVisits();
+}
+const say=t=>{const m=$("#msg");if(m)m.textContent=t};
+/* events */
+document.addEventListener("input",e=>{
+ const t=e.target;
+ if(t.dataset.s){S.site[t.dataset.s]=t.type==="checkbox"?(t.checked?"1":""):t.value}
+ else if(t.dataset.k==="cap"){S.points[t.dataset.p].photos[t.dataset.j].cap=t.value}
+ else if(t.dataset.k){S.points[t.dataset.p][t.dataset.k]=t.value;if(t.dataset.k==="name"){const sm=t.closest("details").querySelector("summary");sm.textContent=(+t.dataset.p+1)+". "+(t.value||"نقطة قياس جديدة")}}
+ else if(t.id==="lang"){S.lang=t.value}else return;
+ save();
+});
+function img(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{const m=1280,k=Math.min(1,m/Math.max(i.width,i.height)),w=Math.round(i.width*k),h=Math.round(i.height*k),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(i,0,0,w,h);URL.revokeObjectURL(u);res({d:c.toDataURL("image/jpeg",.75),w,h,cap:""})};i.onerror=rej;i.src=u})}
+document.addEventListener("change",async e=>{
+ const t=e.target;
+ if(t.dataset.re!==undefined){render();return}
+ if(t.dataset.ph!==undefined){
+  const i=+t.dataset.ph;stat("معالجة الصور…");
+  for(const f of t.files){try{S.points[i].photos.push(await img(f))}catch(x){}}
+  render();save();
+ }else if(t.id==="rsf"&&t.files[0]){
+  try{const o=JSON.parse(await t.files[0].text());if(!o.site||!o.points)throw 0;S=o;VIEW="visit";if(!S.co)S.co="electrex";if(!S.vid)S.vid=blank().vid;if(S.co!=="loxone")S.points.forEach(p=>{if(p.kind===undefined)p.kind="el"});render();save();say("تم استرجاع النسخة.")}catch(x){say("الملف غير صالح.")}
+ }
+});
+function pick(cam,multi,cb){const i=document.createElement("input");i.type="file";i.accept="image/*";if(cam)i.setAttribute("capture","environment");i.multiple=multi;i.onchange=()=>{if(i.files.length)cb([...i.files])};i.click()}
+let armed="",skipTr=false;
+const trFail=x=>"تعذّرت الترجمة ("+((x&&(x.code||x.message))||"غير متاحة")+"). اضغط الزر مرة تانية لإنشاء التقرير بالنص العربي بدون ترجمة، أو افتح الصفحة من الكمبيوتر.";
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.home!==undefined){VIEW="home";render();window.scrollTo(0,0);return}
+ if(b.dataset.newco){S=b.dataset.newco==="loxone"?blankLox():blank();VIEW="visit";render();saveLocal();window.scrollTo(0,0);return}
+ if(b.dataset.lcam!==undefined||b.dataset.lgal!==undefined){const cam=b.dataset.lcam!==undefined,path=cam?b.dataset.lcam:b.dataset.lgal;
+  pick(cam,!cam,async fs=>{stat("معالجة الصور…");let arr=pget(S,path);if(!Array.isArray(arr)){pset(S,path,[]);arr=pget(S,path)}for(const f of fs){try{arr.push(await img(f))}catch(e){}}render();save()});return}
+ if(b.dataset.ldp){const i=b.dataset.ldp.lastIndexOf("."),arr=pget(S,b.dataset.ldp.slice(0,i));if(arr)arr.splice(+b.dataset.ldp.slice(i+1),1);render();save();return}
+ if(b.dataset.ladd){let arr=pget(S,b.dataset.ladd);if(!Array.isArray(arr)){pset(S,b.dataset.ladd,[]);arr=pget(S,b.dataset.ladd)}arr.push({});render();save();return}
+ if(b.dataset.lrm||b.dataset.lpd!==undefined){const k="x"+(b.dataset.lrm||b.dataset.lpd);if(armed!==k){armed=k;const o=b.textContent;b.textContent="تأكيد؟";setTimeout(()=>{armed="";b.textContent=o},3000);return}armed="";
+  if(b.dataset.lpd!==undefined)S.points.splice(+b.dataset.lpd,1);else{const i=b.dataset.lrm.lastIndexOf(".");pget(S,b.dataset.lrm.slice(0,i)).splice(+b.dataset.lrm.slice(i+1),1)}render();save();return}
+ if(b.dataset.lpa!==undefined){S.points.forEach(p=>p._c=true);S.points.push({photos:[]});render();save();return}
+ if(b.dataset.cam!==undefined||b.dataset.gal!==undefined){
+  const cam=b.dataset.cam!==undefined,[i,key]=(cam?b.dataset.cam:b.dataset.gal).split(".");
+  pick(cam,!cam,async fs=>{stat("معالجة الصور…");const pt=S.points[i],arr=i==="L"?(S.site.layout=S.site.layout||[]):key?(pt[key+"_ph"]=pt[key+"_ph"]||[]):pt.photos;for(const f of fs){try{arr.push(await img(f))}catch(e){}}render();save()});return}
+ if(b.dataset.npdel){const[i,key,j]=b.dataset.npdel.split(".");S.points[i][key+"_ph"].splice(j,1);render();save();return}
+ if(b.dataset.ldel!==undefined){S.site.layout.splice(+b.dataset.ldel,1);render();save();return}
+ if(b.dataset.vo){const v=CV.find(z=>z.id===b.dataset.vo);if(v){S=JSON.parse(JSON.stringify(v));S.vid=v.id;if(!S.co)S.co="electrex";if(S.co!=="loxone")S.points.forEach(p=>{if(p.kind===undefined)p.kind="el"});VIEW="visit";render();saveLocal();window.scrollTo(0,0)}return}
+ if(b.dataset.vd){if(armed!=="d"+b.dataset.vd){armed="d"+b.dataset.vd;const o=b.textContent;b.textContent="تأكيد؟";setTimeout(()=>{armed="";b.textContent=o},3000);return}
+  armed="";try{if(CL){await CL.db.doc(CL.path+"/"+b.dataset.vd).delete()}try{const dd=await idb();dd.transaction("k","readwrite").objectStore("k").delete("v:"+b.dataset.vd)}catch(e){}setTimeout(listVisits,250)}catch(e){cst("تعذّر الحذف")}return}
+ if(b.id==="cs"){sync();return}
+ if(b.id==="rback"){document.body.classList.remove("repmode");return}
+ if(b.id==="pdfx"){say("جارٍ إنشاء PDF…");let src;
+  try{src=skipTr?JSON.parse(JSON.stringify(S)):await translated()}catch(x){skipTr=true;say(trFail(x));return}
+  skipTr=false;
+  try{await hydrate(src);const blob=await makePdf(src);await dl((S.co==="loxone"?"Loxone_":"Electrex_")+(S.site.name||"survey"),".pdf",blob,"pdf")}catch(x){say("تعذّر إنشاء PDF ("+((x&&(x.code||x.message))||"")+")")}
+  return}
+ if(b.id==="pdf"){say("جارٍ تجهيز التقرير…");let src;
+  try{src=skipTr?JSON.parse(JSON.stringify(S)):await translated()}catch(x){skipTr=true;say(trFail(x));return}
+  skipTr=false;await hydrate(src);
+  $("#rep").innerHTML=reportHtml(src)+'<div class="noprint bar"><button class="pri" id="rback">رجوع للتعديل</button></div><p class="msg noprint">لحفظه PDF: من قائمة الـ Artifact (أعلى الصفحة) اختر Export ← PDF.</p>';
+  document.body.classList.add("repmode");window.scrollTo(0,0);return}
+ if(b.id==="trc"){const {m}=collectAny(JSON.parse(JSON.stringify(S))),n=Object.keys(m).length;
+  if(!n){say("مفيش نصوص عربية تحتاج ترجمة.");return}
+  const txt="Translate the values of this JSON from Arabic to clear technical English (electrical/energy-monitoring site survey). Keep numbers, units, brand names and English words unchanged. Return ONLY a JSON object with exactly the same keys.\n"+JSON.stringify(m,null,1);
+  try{await navigator.clipboard.writeText(txt);say("تم نسخ "+n+" نص. الصقه في محادثة Claude، وانسخ الرد، والصقه في الخانة تحت ثم اضغط حفظ الترجمة.")}
+  catch(e){$("#trp").value=txt;$("#trp").select();say("انسخ النص الموجود في الخانة (حدّده وانسخه)، والصقه في Claude.")}return}
+ if(b.id==="trs"){try{let t=$("#trp").value.trim().replace(/^```(?:json)?/i,"").replace(/```$/,"").trim();const o=JSON.parse(t);if(!o||typeof o!=="object")throw 0;S.tr=Object.assign(S.tr||{},o);{const {m:mm}=collectAny(JSON.parse(JSON.stringify(S)));S.trsrc=S.trsrc||{};for(const id in o)if(mm[id]!==undefined)S.trsrc[id]=mm[id]}save();$("#trp").value="";say("تم حفظ "+Object.keys(o).length+" ترجمة. اختر English وصدّر التقرير.")}catch(e){say("الرد غير صالح. انسخ رد Claude كامل (JSON).")}return}
+ if(b.id==="add"){S.points.push(newPt());render();save();const d=document.querySelectorAll("details.pt");d.forEach((x,i)=>{if(i<d.length-1)x.open=false});d[d.length-1]?.scrollIntoView({behavior:"smooth"});return}
+ if(b.dataset.del){const[i,j]=b.dataset.del.split(".");S.points[i].photos.splice(j,1);render();save();return}
+ if(b.dataset.rm!==undefined||b.id==="nw"){
+  const key=b.dataset.rm!==undefined?"r"+b.dataset.rm:"nw";
+  if(armed!==key){armed=key;const o=b.textContent;b.textContent="اضغط مرة أخرى للتأكيد";setTimeout(()=>{armed="";b.textContent=o},3000);return}
+  armed="";if(key==="nw")S=blank();else S.points.splice(+b.dataset.rm,1);render();save();return}
+ if(b.id==="rs"){$("#rsf").click();return}
+ if(b.id==="bk"){await dl(S.site.name||"survey",".json",new Blob([JSON.stringify(S)],{type:"application/json"}),"backup");return}
+ if(b.id==="exp"){
+  if(typeof docx==="undefined"){say("تعذّر تحميل مكتبة Word. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.");return}
+  say(S.lang==="en"?"جارٍ ترجمة النصوص إلى الإنجليزية…":"جارٍ إنشاء الملف…");
+  let src;
+  try{src=skipTr?JSON.parse(JSON.stringify(S)):await translated()}catch(x){skipTr=true;say(trFail(x));return}
+  skipTr=false;
+  try{await hydrate(src);const blob=await docx.Packer.toBlob(buildDoc(src));await dl((S.co==="loxone"?"Loxone_":"Electrex_")+(S.site.name||"survey"),".docx",blob,"word")}catch(x){say("حدث خطأ أثناء إنشاء الملف.")}
+ }
+});
+function direct(name,ext,blob){try{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name.replace(/[^\w\u0600-\u06FF-]+/g,"_")+ext;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return true}catch(e){return false}}
+const MIME={".docx":"application/vnd.openxmlformats-officedocument.wordprocessingml.document",".pdf":"application/pdf",".json":"application/json"};
+function offerShare(name,ext,blob){
+ try{const f=new File([blob],name.replace(/[\\/:*?"<>|\s]+/g,"_")+ext,{type:MIME[ext]||blob.type});
+  if(!(navigator.canShare&&navigator.canShare({files:[f]})))return;
+  const m=$("#msg");if(!m)return;const b=document.createElement("button");b.textContent="مشاركة / حفظ الملف";b.className="pri";b.style.marginInlineStart="8px";
+  b.onclick=()=>navigator.share({files:[f]}).catch(e=>{if(e.name!=="AbortError")say("تعذّرت المشاركة ("+e.name+")")});m.appendChild(b)}catch(e){}
+}
+async function makePdf(src){
+ const rep=$("#rep");rep.innerHTML=reportHtml(src);document.body.classList.add("pdfmode");
+ try{
+  if(!window.jspdf||!window.html2canvas)throw {message:"مكتبة PDF لم تُحمَّل"};
+  const pdf=new window.jspdf.jsPDF({unit:"pt",format:"a4"}),PW=pdf.internal.pageSize.getWidth(),PH=pdf.internal.pageSize.getHeight(),M=28,CW=PW-2*M,CH=PH-2*M;
+  let y=M;
+  for(const el of rep.querySelectorAll(".blk")){
+   const c=await html2canvas(el,{scale:1.6,backgroundColor:"#fff",useCORS:true}),k=CW/c.width;let off=0;
+   while(off<c.height){
+    const avail=PH-M-y;
+    if(off===0&&y>M&&c.height*k>avail&&c.height*k<=CH){pdf.addPage();y=M;continue}
+    const px=Math.min(c.height-off,Math.floor(avail/k));
+    if(px<40){pdf.addPage();y=M;continue}
+    const sc=document.createElement("canvas");sc.width=c.width;sc.height=px;sc.getContext("2d").drawImage(c,0,off,c.width,px,0,0,c.width,px);
+    pdf.addImage(sc.toDataURL("image/jpeg",.85),"JPEG",M,y,CW,px*k);
+    off+=px;y+=px*k+10;if(off<c.height){pdf.addPage();y=M}
+   }
+  }
+  return pdf.output("blob");
+ }finally{document.body.classList.remove("pdfmode");rep.innerHTML=""}
+}
+async function dl(name,ext,blob,what){
+ try{const d=typeof claude==="undefined"?null:await claude.use("downloads");if(!d){const ok=direct(name,ext,blob);say(ok?"تم تجهيز الملف وإرساله لتنزيلات المتصفح. لو ما نزلش، اضغط زرار المشاركة/الحفظ.":"التنزيل غير متاح هنا. استخدم زرار المشاركة/الحفظ، أو افتح الصفحة من داخل Claude.");offerShare(name,ext,blob);return}
+  await d.save({filename:name.replace(/[\\/:*?"<>|\s]+/g,"_")+ext,data:blob});say(what==="backup"?"تم حفظ النسخة الاحتياطية.":"تم تجهيز الملف.")}
+ catch(x){const c=x&&x.code;if(c!=="declined")offerShare(name,ext,blob);say(c==="declined"?"تم إلغاء التنزيل.":c==="host_unavailable"?"التطبيق على الموبايل ده مابيسمحش بتنزيل الملفات من الصفحة. بياناتك محفوظة على حسابك، افتح الصفحة من الكمبيوتر وصدّر الملف.":"تعذّر حفظ الملف ("+(c||(x&&x.message)||"")+"). بياناتك محفوظة، جرّب من الكمبيوتر.")}
+}
+/* translate Arabic user text for the English report */
+function collect(src){const m={},refs={},ar=/[\u0600-\u06FF]/;const add=(o,k,id)=>{if(o[k]&&ar.test(o[k])){m[id]=o[k];refs[id]=[o,k]}};
+ ["req","name","industry","types","others"].forEach(k=>add(src.site,k,"s."+k));
+ src.points.forEach((p,i)=>{["name",...F.filter(f=>["t","l","a","np"].includes(f[3])).map(f=>f[0])].forEach(k=>add(p,k,"p"+i+"."+k));p.photos.forEach((f,j)=>add(f,"cap","p"+i+"c"+j))});
+ return{m,refs}}
+const TRP="Translate the values of this JSON from Arabic to clear technical English (electrical / energy-monitoring / building-automation site survey). Keep numbers, units, brand names and English words unchanged. Return ONLY a JSON object with exactly the same keys.\n";
+function lcollect(src){const m={},refs={},ar=/[\u0600-\u06FF]/;const add=(o,k,id)=>{if(typeof o[k]==="string"&&ar.test(o[k])){m[id]=o[k];refs[id]=[o,k]}};
+ ["name","loc","reqd","ptypeo"].forEach(k=>add(src.site,k,"site."+k));
+ const wf=(fs,o,b)=>{for(const f of fs){if(!lvis(f,o))continue;if(f.t==="rep"){(o[f.k]||[]).forEach((r,i)=>wf(f.sub,r,b+"."+f.k+"."+i));continue}if(["t","a","np"].includes(f.t))add(o,f.k,b+"."+f.k)}};
+ src.points.forEach((p,i)=>{const b="points."+i;["name","bld","flr","room","notes"].forEach(k=>add(p,k,b+"."+k));if(p.ty&&LS[p.ty])wf(LS[p.ty],p,b)});
+ let n=0;allArrs(src).forEach(a=>a.forEach(f=>{n++;add(f,"cap","cap"+n)}));
+ return{m,refs}}
+const collectAny=s=>s.co==="loxone"?lcollect(s):collect(s);
+async function translated(){
+ const src=JSON.parse(JSON.stringify(S));if(src.lang!=="en")return src;
+ const{m,refs}=collectAny(src),tr=S.tr||{},sr=S.trsrc||{},good=id=>typeof tr[id]==="string"&&tr[id].trim()&&(sr[id]===undefined||sr[id]===m[id]);
+ for(const id in refs)if(good(id))refs[id][0][refs[id][1]]=tr[id];
+ const miss={};for(const id in refs)if(!good(id))miss[id]=m[id];
+ if(Object.keys(miss).length&&typeof claude!=="undefined"){
+  try{const sm=await claude.use("sample");if(sm){const r=await sm.json(TRP+JSON.stringify(miss));
+   for(const id in miss)if(r&&typeof r[id]==="string"&&r[id].trim()){refs[id][0][refs[id][1]]=r[id];S.tr=S.tr||{};S.trsrc=S.trsrc||{};S.tr[id]=r[id];S.trsrc[id]=m[id]}save()}}catch(e){}}
+ return src;
+}
+function repHtml(S){
+ const lg=S.lang,rtl=lg==="ar",L2=(a,e)=>rtl?a:e,T=k=>LB[k][lg],lbl=(o,v)=>{const z=o.find(q=>q[0]==v);return z?z[rtl?1:2]:""};
+ const fv=(f,p)=>{const v=p[f[0]];if(f[3]==="np")return v||((p[f[0]+"_ph"]||[]).length?L2("انظر الصورة المرفقة","See attached photo"):"");return f[3]==="y"?lbl(YN,v):f[3]==="s"?lbl(O[f[4]],v):v};
+ const tb=r=>`<table>${r.map(z=>`<tr><th>${esc(z[0])}</th><td>${esc(z[1])||"—"}</td></tr>`).join("")}</table>`;
+ const s=S.site,net=SF.filter(f=>f[3]!=="c"&&svis(f,s)).map(f=>[rtl?f[1]:f[2],f[3]==="y"?lbl(YN,s[f[0]]):lbl(O[f[4]],s[f[0]])]);
+ if(s.soft==="ours"){const c=SF.filter(f=>f[3]==="c"&&s[f[0]]).map(f=>f[1]);net.push([L2("المنصات المهتم بها","Platforms of interest"),c.length===3?L2("جميع المنصات الثلاث","All three platforms"):c.join(" / ")])}
+ const imgs=a=>a.filter(f=>f.d).map(f=>`<figure><img src="${f.d}" alt=""><figcaption>${esc(f.cap)}</figcaption></figure>`).join("");
+ return `<div dir="${rtl?"rtl":"ltr"}" lang="${lg}"><section class="blk"><h1>${T("title")}</h1><p class="msg">GreenSpire | ${T("date")}: ${new Date().toLocaleDateString(rtl?"ar-EG":"en-GB")}</p>
+ <h2>${T("req")}</h2><p class="rq">${esc(s.req)||"—"}</p><h2>${T("site")}</h2>${tb(net)}<br>${tb([[T("name"),s.name],[T("industry"),s.industry],[T("cnt"),s.cnt],[T("types"),s.types],[T("kwh"),s.kwh],[T("price"),s.price],[T("others"),s.others]])}</section>${(s.layout||[]).some(f=>f.d)?`<section class="blk"><h2>${T("layout")}</h2>${s.layout.filter(f=>f.d).map(f=>`<figure class="lay"><img src="${f.d}" alt=""></figure>`).join("")}</section>`:""}${S.points.map((p,i)=>{
+  const rows=[[L2("نوع المراقبة","Monitoring type"),lbl(O.kind,p.kind)],...F.filter(f=>vis(f,p)).map(f=>[rtl?f[1]:f[2],fv(f,p)])];
+  const np=F.filter(f=>f[3]==="np"&&vis(f,p)).flatMap(f=>(p[f[0]+"_ph"]||[]).map(z=>({...z,cap:z.cap||"Nameplate"})));
+  return `<section class="blk">${i?"":`<h2>${T("pts")} (${S.points.length})</h2>`}<h3>${i+1}. ${esc(p.name)||"—"}</h3>${tb(rows)}<div class="ph2">${imgs([...p.photos,...np])}</div></section>`}).join("")}</div>`;
+}
+/* word */
+function buildDoc(S){if(S.co==="loxone")return loxDoc(S);
+ const D=docx,lg=S.lang,rtl=lg==="ar",T=k=>LB[k][lg],W=9000,A=D.AlignmentType.START;
+ const run=(t,o={})=>new D.TextRun({text:String(t),font:"Arial",rightToLeft:rtl,...o});
+ const par=(t,o={},ro={})=>new D.Paragraph({bidirectional:rtl,alignment:A,spacing:{after:80},...o,children:[run(t,ro)]});
+ const cell=(t,w,sh)=>new D.TableCell({width:{size:w,type:D.WidthType.DXA},shading:sh?{type:D.ShadingType.CLEAR,fill:"E8F3E0",color:"auto"}:undefined,margins:{top:60,bottom:60,left:100,right:100},children:[par(t||"—",{spacing:{after:0}},sh?{bold:true}:{})]});
+ const tbl=rows=>new D.Table({width:{size:W,type:D.WidthType.DXA},columnWidths:[3200,5800],visuallyRightToLeft:rtl,rows:rows.map(r=>new D.TableRow({children:[cell(r[0],3200,true),cell(r[1],5800,false)]}))});
+ const yn=v=>v==="1"?T("yes"):v==="0"?T("no"):"";
+ const L2=(a,e)=>rtl?a:e,lbl=(o,v)=>{const z=o.find(q=>q[0]==v);return z?z[rtl?1:2]:""};
+ const fv=(f,p)=>{const v=p[f[0]];if(f[3]==="np")return v||((p[f[0]+"_ph"]||[]).length?L2("انظر الصورة المرفقة","See attached photo"):"");return f[3]==="y"?lbl(YN,v):f[3]==="s"?lbl(O[f[4]],v):v};
+ const ptRows=p=>[[L2("نوع المراقبة","Monitoring type"),lbl(O.kind,p.kind)],...F.filter(f=>vis(f,p)).map(f=>[rtl?f[1]:f[2],fv(f,p)])];
+ const netRows=s=>{const r=SF.filter(f=>f[3]!=="c"&&svis(f,s)).map(f=>[rtl?f[1]:f[2],f[3]==="y"?lbl(YN,s[f[0]]):lbl(O[f[4]],s[f[0]])]);
+  if(s.soft==="ours"){const c=SF.filter(f=>f[3]==="c"&&s[f[0]]).map(f=>f[1]);r.push([L2("المنصات المهتم بها","Platforms of interest"),c.length===3?L2("جميع المنصات الثلاث","All three platforms"):c.join(" / ")])}
+  return r};
+ const u8=d=>{const b=atob(d.split(",")[1]),u=new Uint8Array(b.length);for(let k=0;k<b.length;k++)u[k]=b.charCodeAt(k);return u};
+ const imgPar=(f,w)=>new D.Paragraph({alignment:A,bidirectional:rtl,spacing:{after:60},children:[new D.ImageRun({data:u8(f.d),type:"jpg",transformation:{width:w,height:Math.round(w*f.h/f.w)}})]});
+ const noB={style:D.BorderStyle.NONE,size:0,color:"FFFFFF"},nb4={top:noB,bottom:noB,left:noB,right:noB};
+ const h2=(t,b)=>new D.Paragraph({bidirectional:rtl,alignment:A,heading:D.HeadingLevel.HEADING_2,spacing:{before:b,after:100},children:[run(t,{bold:true,size:28})]});
+ const grid=list=>{const rows=[];for(let i=0;i<list.length;i+=3){const ch=list.slice(i,i+3);while(ch.length<3)ch.push(null);
+  rows.push(new D.TableRow({cantSplit:true,children:ch.map(f=>new D.TableCell({width:{size:3000,type:D.WidthType.DXA},borders:nb4,margins:{top:40,bottom:80,left:60,right:60},children:f?[imgPar(f,185),...(f.cap?[par(f.cap,{spacing:{after:0}},{size:16,color:"555555"})]:[])]:[par("",{spacing:{after:0}})]}))}))}
+  return new D.Table({width:{size:9000,type:D.WidthType.DXA},columnWidths:[3000,3000,3000],visuallyRightToLeft:rtl,borders:{...nb4,insideHorizontal:noB,insideVertical:noB},rows})};
+ const s=S.site,kids=[];
+ kids.push(new D.Paragraph({bidirectional:rtl,alignment:A,spacing:{after:60},children:[run(T("title"),{bold:true,size:36,color:"3F7A2A"})]}));
+ kids.push(par("GreenSpire  |  "+T("date")+": "+new Date().toLocaleDateString(lg==="ar"?"ar-EG":"en-GB"),{spacing:{after:200}},{color:"555555",size:20}));
+ kids.push(h2(T("req"),120));String(s.req||"—").split("\n").forEach(t=>kids.push(par(t)));
+ kids.push(h2(T("site"),300));
+ kids.push(tbl(netRows(s)));
+ kids.push(new D.Paragraph({bidirectional:rtl,spacing:{after:120},children:[]}));
+ kids.push(tbl([[T("name"),s.name],[T("industry"),s.industry],[T("cnt"),s.cnt],[T("types"),s.types],[T("kwh"),s.kwh],[T("price"),s.price],[T("others"),s.others]]));
+ const lay=(s.layout||[]).filter(f=>f.d);if(lay.length){kids.push(h2(T("layout"),300));lay.forEach(f=>kids.push(imgPar(f,430)))}
+ kids.push(new D.Paragraph({bidirectional:rtl,alignment:A,heading:D.HeadingLevel.HEADING_2,spacing:{before:300,after:100},children:[run(T("pts")+" ("+S.points.length+")",{bold:true,size:28})]}));
+ S.points.forEach((p,i)=>{
+  kids.push(new D.Paragraph({bidirectional:rtl,alignment:A,heading:D.HeadingLevel.HEADING_3,keepNext:true,spacing:{before:240,after:80},children:[run((i+1)+". "+(p.name||"—"),{bold:true,size:24})]}));
+  kids.push(tbl(ptRows(p)));
+  const allPh=[...p.photos,...F.filter(f=>f[3]==="np"&&vis(f,p)).flatMap(f=>(p[f[0]+"_ph"]||[]).map(z=>({...z,cap:z.cap||"Nameplate"})))];
+  if(allPh.length){
+   kids.push(par(T("photos")+":",{spacing:{before:120,after:60},keepNext:true},{bold:true}));
+   kids.push(grid(allPh.filter(f=>f.d)));kids.push(par("",{spacing:{after:60}}));
+  }
+ });
+ return new D.Document({styles:{default:{document:{run:{font:"Arial",size:22}}}},sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1200,bottom:1000,left:1440,right:1440}}},children:kids}]});
+}
+/* ================= Loxone + company home ================= */
+let VIEW="home";
+function render(){if(VIEW==="home")renderHome();else if(S.co==="loxone")renderLox();else renderEx()}
+const blankLox=()=>({co:"loxone",vid:"v"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),lang:"ar",site:{name:"",loc:"",req:[],reqd:"",ptype:"",ptypeo:"",layout:[]},points:[]});
+const NP="Not Provided";
+const pget=(o,p)=>p.split(".").reduce((a,k)=>a==null?a:a[k],o);
+const pset=(o,p,v)=>{const ks=p.split(".");let a=o;for(let i=0;i<ks.length-1;i++){if(a[ks[i]]==null)a[ks[i]]=/^\d+$/.test(ks[i+1])?[]:{};a=a[ks[i]]}a[ks[ks.length-1]]=v};
+const optsOf=o=>typeof o==="string"?o.split("|").map(x=>{const i=x.indexOf("=");return i<0?[x,x]:[x.slice(0,i),x.slice(i+1)]}):(o||[]);
+const C=(...a)=>{const r=[];for(let i=0;i<a.length;i+=2)r.push([a[i],a[i+1]]);return r};
+const X=(t,k,l,o,c,g)=>({t,k,l,o,c,g});
+const Tt=(k,l,c)=>X("t",k,l,0,c),Nn=(k,l,c,g)=>X("n",k,l,0,c,g),Aa=(k,l,c)=>X("a",k,l,0,c),Yy=(k,l,c)=>X("y",k,l,0,c),Ss=(k,l,o,c)=>X("s",k,l,o,c),Mm=(k,l,o,c)=>X("ms",k,l,o,c),Np=(k,l,c)=>X("np",k,l,0,c),Hh=l=>X("h","",l);
+const Rp=(k,l,rt,sub,c)=>({t:"rep",k,l,rt,sub,c});
+const lvis=(f,o)=>!f.c||f.c.every(([k,v])=>v.split("|").includes(String(o[k]??"")));
+const MON="m_el=Electricity Monitoring – مراقبة الكهرباء|m_wa=Water Monitoring – مراقبة المياه|m_te=Temperature Monitoring – مراقبة درجات الحرارة|m_sd=Smoke Detection – كشف الدخان|m_ot=Other – أخرى";
+const CTL="c_li=Lighting – الإنارة|c_hv=HVAC & Air Conditioning – التكييف والتهوية|c_do=Doors & Access Control – الأبواب والتحكم في الدخول|c_sh=Shading & Blinds – الستائر والتظليل|c_pl=Swimming Pools – حمامات السباحة|c_ot=Other – أخرى";
+const OPF=Ss("op","نوع العملية","m=Monitoring – مراقبة|c=Control – تحكم");
+const TYM=Ss("ty","ما نوع المراقبة المطلوبة؟",MON),TYC=Ss("ty","ما النظام المراد التحكم فيه؟",CTL);
+const SQ_REQ=Mm("req","ما هو طلب العميل؟","bms=نظام تحكم ومراقبة BMS|save=توفير استهلاك الطاقة|oth=أخرى"),SQ_REQD=Aa("reqd","تفاصيل طلب العميل");
+const SQ_PT=Ss("ptype","ما هو نوع المشروع؟","res=مبنى سكني|hotel=فندق|home=منزل|villa=فيلا|school=مدرسة|office=مكتب|oth=أخرى"),SQ_PTO=Tt("ptypeo","حدد نوع المشروع",C("ptype","oth"));
+const BR=[Tt("bm","الشركة المصنعة والموديل (Brand & Model)"),Nn("q","عدد الوحدات من هذا الموديل (Quantity)"),Np("np","صورة Nameplate لهذا الموديل")],BR2=BR.slice(0,2);
+const SP=C("hvt","split|msplit"),VR=C("hvt","vrf"),FC=C("hvt","fcu"),AH=C("hvt","ahu"),CH=C("hvt","chiller");
+const PROB="ارتفاع استهلاك طاقة المضخات (High Pump Energy Consumption)|ارتفاع استهلاك طاقة معالجة المياه (High Water Treatment Energy Consumption)|انسداد الفلاتر (Filter Blockage)|ارتفاع حرارة المحركات (Motor Overheating)|أعطال ملفات المحركات (Motor Winding / Coil Failures)";
+const LS={
+m_el:[Nn("amp","أعلى تيار متوقع (Maximum Current A)"),Nn("volt","أعلى جهد متوقع (Maximum Voltage V)"),Tt("cable","مقاس الكابل (Cable Size)"),Ss("ph","عدد الفازات (Number of Phases)","1=Single Phase|3=Three Phase"),Tt("panel","موقع اللوحة الكهربائية (Electrical Panel Location)")],
+m_wa:[Yy("wm","هل يوجد Water Meter مركب بالفعل؟"),Tt("wbm","الشركة المصنعة والموديل (Brand & Model)",C("wm","1")),Tt("wcomm","طريقة الاتصال أو البروتوكول (Communication Method / Protocol)",C("wm","1")),Np("wnp","صورة Nameplate",C("wm","1")),Tt("wloc","موقع العداد",C("wm","1")),Tt("wnear","أقرب جهاز يمكن تركيب جهاز Loxone بجواره",C("wm","1")),
+ Yy("wall","هل جميع نقاط المياه المطلوب مراقبتها تحتوي على عدادات؟"),Nn("wcnt","عدد نقاط المراقبة (Number of Monitoring Points)",C("wall","1"),"wpts"),
+ Rp("wpts","بيانات نقاط المراقبة (كل نقطة مستقلة)","نقطة مراقبة",[Tt("loc","موقع العداد"),Tt("near","أقرب جهاز يمكن تركيب جهاز Loxone بجواره"),Np("np","صورة Nameplate لهذا العداد")],C("wall","1")),
+ Tt("wsloc","الموقع المطلوب تركيب الحساس فيه",C("wall","0")),Nn("wdist","المسافة بين الحساس وأقرب جهاز (Distance to Nearest Device m)",C("wall","0"))],
+m_te:[Ss("tplace","نوع المكان","normal=غرفة عادية (Normal Room)|cold=غرفة تبريد (Cold Room)"),Tt("troom","اسم أو موقع الغرفة",C("tplace","normal")),Tt("tnear","أقرب جهاز يمكن تركيب جهاز Loxone بجواره",C("tplace","normal")),
+ Nn("treq","درجة الحرارة المطلوبة داخل الغرفة (Required Temperature °C)",C("tplace","cold")),Tt("tloc","موقع الغرفة",C("tplace","cold")),Yy("tsens","هل يوجد Temperature Sensor مركب بالفعل؟",C("tplace","cold")),
+ Tt("tbm","الشركة المصنعة والموديل (Brand & Model)",C("tplace","cold","tsens","1")),Np("tnp","صورة الملصق أو Nameplate",C("tplace","cold","tsens","1")),Tt("tcomm","طريقة الاتصال (Communication Method / Protocol)",C("tplace","cold","tsens","1"))],
+m_sd:[Yy("sdp","هل يوجد Smoke Detector مركب بالفعل؟"),Tt("sdbm","الشركة المصنعة والموديل (Brand & Model)",C("sdp","1")),Tt("sdcomm","طريقة الاتصال (Communication Method / Protocol)",C("sdp","1")),Np("sdnp","صورة الملصق أو Nameplate",C("sdp","1")),
+ Tt("sdloc","مكان التركيب المطلوب",C("sdp","0")),Nn("sdarea","مساحة المكان (Area m²)",C("sdp","0")),Nn("sdh","ارتفاع السقف (Ceiling Height m)",C("sdp","0"))],
+m_ot:[Aa("odesc","وصف المطلوب مراقبته")],
+c_li:[Ss("lt","نوع وحدات الإضاءة","LED|Fluorescent|Other"),Nn("lcnt","عدد وحدات الإضاءة (Number of Fixtures)"),Nn("lpw","قدرة وحدة الإضاءة الواحدة (Power per Fixture W)"),Nn("lcirc","عدد دوائر الإنارة (Number of Lighting Circuits)"),Ss("lcur","نوع التحكم الحالي","ON/OFF|Dimmable"),Ss("ldim","طريقة التعتيم","DALI|0-10V|PWM|Other",C("lcur","Dimmable")),Tt("ldrv","الشركة المصنعة والموديل الخاص بالـ Driver (Driver Brand & Model) إن وجد"),Tt("lsw","نوع المفاتيح الموجودة حاليًا (Existing Switch Type)"),Mm("lreq","نوع التحكم المطلوب","ON/OFF|Dimming|Lighting Scenes")],
+c_hv:[Ss("hvt","نوع نظام التكييف","split=Split AC|msplit=Multi-Split|vrf=VRF / VRV|fcu=FCU|ahu=AHU|chiller=Chiller"),
+ Nn("s_q","إجمالي عدد وحدات التكييف (Total Quantity)",SP),Nn("s_bn","عدد الشركات المصنعة الموجودة (Number of Brands)",SP,"s_br"),Rp("s_br","الشركات والموديلات","شركة / موديل",BR,SP),Nn("s_room","عدد وحدات التكييف في كل غرفة (Number of Units per Room)",SP),Nn("s_floor","عدد وحدات التكييف في كل طابق (Units per Floor)",SP),Tt("s_cool","قدرة التبريد (Cooling Capacity)",SP),Mm("s_ctl","طريقة التحكم المتاحة","IR|Wired|Other",SP),Mm("s_fn","الوظائف المطلوبة","ON/OFF|Temperature|Mode|Fan Speed",SP),
+ Nn("v_q","إجمالي عدد الأنظمة والوحدات",VR),Nn("v_bn","عدد الشركات المصنعة (Number of Brands)",VR,"v_br"),Rp("v_br","الشركات والموديلات","شركة / موديل",BR2,VR),Nn("v_room","عدد الوحدات في كل غرفة",VR),Nn("v_floor","عدد الوحدات في كل طابق",VR),Aa("v_in","موديلات وعدد الوحدات الداخلية (Indoor Units Models & Quantity)",VR),Aa("v_out","موديلات وعدد الوحدات الخارجية (Outdoor Units Models & Quantity)",VR),Yy("v_gw","هل يوجد Central Controller / Gateway؟",VR),Mm("v_pr","بروتوكول الاتصال المتاح","Modbus|BACnet|KNX|Other",VR),Aa("v_fn","وظائف التحكم والمراقبة المطلوبة",VR),
+ Nn("f_q","إجمالي عدد وحدات FCU",FC),Nn("f_bn","عدد الشركات المصنعة (Number of Brands)",FC,"f_br"),Rp("f_br","الشركات والموديلات","شركة / موديل",BR2,FC),Nn("f_room","عدد الوحدات في كل غرفة",FC),Nn("f_floor","عدد الوحدات في كل طابق",FC),Tt("f_cbm","الشركة المصنعة والموديل الخاص بالـ Controller",FC),Np("f_cnp","صورة Nameplate الخاصة بالـ Controller",FC),Nn("f_fan","عدد سرعات المروحة (Fan Speeds)",FC),Ss("f_valve","نوع الصمام (Valve Type)","ON/OFF|Modulating",FC),Tt("f_pr","بروتوكول الاتصال المتاح (Communication Protocol)",FC),Mm("f_fn","وظائف التحكم المطلوبة","ON/OFF|Fan Speed|Temperature",FC),Mm("f_mon","وظائف المراقبة المطلوبة","Temperature|Fault Status",FC),
+ Nn("a_q","إجمالي عدد وحدات AHU",AH),Nn("a_bn","عدد الشركات المصنعة (Number of Brands)",AH,"a_br"),Rp("a_br","الشركات والموديلات","شركة / موديل",BR2,AH),Nn("a_floor","عدد وحدات AHU في كل طابق",AH),Tt("a_fan","قدرة محرك المروحة (Fan Motor Power)",AH),Ss("a_fc","طريقة التحكم في المروحة","ON/OFF|VFD",AH),Aa("a_ctl","بيانات الـ Controller والحساسات الموجودة (Available Controller / Sensors)",AH),Tt("a_pr","بروتوكول الاتصال المتاح (Communication Protocol)",AH),Aa("a_fn","وظائف التحكم والمراقبة المطلوبة",AH),
+ Tt("k_bm","الشركة المصنعة والموديل (Brand & Model)",CH),Nn("k_q","عدد وحدات Chiller",CH),Tt("k_cap","قدرة التبريد (Cooling Capacity)",CH),Tt("k_ctl","موديل وحدة التحكم (Controller Model)",CH),Tt("k_pr","بروتوكول الاتصال المتاح (Communication Protocol)",CH),Tt("k_ex","نظام التحكم الحالي (Existing Control System)",CH),Aa("k_fn","وظائف التحكم والمراقبة المطلوبة",CH)],
+c_do:[Tt("dtype","نوع الباب (Door Type)"),Nn("dcnt","عدد الأبواب (Number of Doors)"),Yy("dlock","هل يوجد نظام قفل أو Access Control حالي؟"),Tt("dlt","نوع القفل (Lock Type)"),Tt("dif","واجهة التحكم المتاحة (Available Control Interface)"),Mm("dfn","الوظائف المطلوبة","Lock|Unlock|Access Monitoring"),Aa("dloc","مواقع الأبواب")],
+c_sh:[Ss("sht","نوع الستائر أو التظليل","Blinds|Curtains|External Shading"),Tt("shm","الشركة المصنعة والموديل الخاص بالمحرك (Motor Brand & Model)"),Nn("shq","عدد المحركات (Quantity)"),Tt("shv","جهد المحرك (Motor Voltage)"),Tt("shi","طريقة التوصيل أو واجهة التحكم (Control Interface / Wiring)"),Mm("shf","وظائف التحكم المطلوبة","Open|Close|Position"),Tt("shl","مكان التركيب")],
+c_pl:[Rp("pools","حمامات السباحة (يمكن إضافة أكثر من حمام)","حمام سباحة",[Tt("pname","اسم / رقم الحمام"),Hh("أولاً: بيانات المضخات والمحركات (Pump & Motor Information)"),Nn("pn","عدد المضخات (Number of Pumps)"),Nn("psim","عدد المضخات التي تعمل في نفس الوقت (Number of Pumps Running Simultaneously)"),Tt("ptype","وظيفة أو نوع كل مضخة (Pump Application / Type)"),Ss("pstart","طريقة تشغيل المحرك (Starting Method)","DOL|VSD|Other"),Nn("pkw","قدرة المحرك (Motor Power kW)"),Nn("pfla","التيار المقنن (Rated Current FLA)"),Nn("pv","الجهد (Voltage V)"),Ss("pph","عدد الفازات (Phase)","Single Phase|Three Phase"),Tt("pvsd","الشركة المصنعة والموديل الخاص بالـ VSD إن وجد"),
+  Hh("ثانياً: الفلترة ومعالجة المياه (Filtration & Water Treatment)"),Tt("fil","نوع نظام الفلترة (Filtration System Type)"),Aa("fild","تفاصيل نظام الفلاتر"),Tt("wtt","نوع نظام معالجة المياه (Water Treatment System Type)"),Tt("dos","الشركة المصنعة والموديل الخاص بنظام الجرعات (Dosing System Brand & Model)"),Tt("ci","طريقة الاتصال أو واجهة التحكم المتاحة (Communication / Control Interface)"),
+  Hh("ثالثاً: المشكلات الحالية والمتطلبات (Existing Problems & Requirements)"),Mm("prob","المشكلات الموجودة",PROB),Aa("reqf","وظائف المراقبة والتحكم المطلوبة")])],
+c_ot:[Aa("odesc2","وصف النظام أو الجزء المطلوب التحكم فيه")]
+};
+function lf(f,o,base){
+ const path=base+"."+f.k,v=o[f.k],at=`data-L="${path}"`;
+ if(f.t==="h")return `<h3 class="lh">${f.l}</h3>`;
+ if(f.t==="y")return `<label>${f.l}</label><select ${at} data-re="1"><option value="">—</option><option value="1" ${v==="1"?"selected":""}>نعم</option><option value="0" ${v==="0"?"selected":""}>لا</option></select>`;
+ if(f.t==="s")return `<label>${f.l}</label><select ${at} data-re="1"><option value="">—</option>${optsOf(f.o).map(z=>`<option value="${esc(z[0])}" ${v===z[0]?"selected":""}>${esc(z[1])}</option>`).join("")}</select>`;
+ if(f.t==="ms"){const cur=Array.isArray(v)?v:[];return `<label>${f.l}</label>${optsOf(f.o).map(z=>`<label class="ck"><input type="checkbox" ${at} data-v="${esc(z[0])}" data-re="1" ${cur.includes(z[0])?"checked":""}> ${esc(z[1])}</label>`).join("")}`}
+ if(f.t==="a")return `<label>${f.l}</label><textarea ${at}>${esc(v)}</textarea>`;
+ if(f.t==="np"){const ph=o[f.k+"_ph"]||[];return `<label>${f.l}</label><div class="bar"><button data-lcam="${path}_ph">📷 التقاط صورة</button><button data-lgal="${path}_ph">🖼️ اختيار من الجهاز</button></div><div class="ph">${ph.map((z,j)=>`<figure><img src="${z.d||"/_blob/"+z.id}" alt=""><button class="dng" data-ldp="${path}_ph.${j}">حذف</button></figure>`).join("")}</div><textarea ${at} placeholder="لو مفيش صورة اكتب البيانات هنا">${esc(v)}</textarea>`}
+ if(f.t==="rep"){const rows=Array.isArray(o[f.k])?o[f.k]:[];return `<div class="grp"><label><b>${f.l}</b></label>${rows.map((r,i)=>`<div class="subc"><b>${f.rt} ${i+1}</b>${f.sub.filter(s=>lvis(s,r)).map(s=>lf(s,r,path+"."+i)).join("")}<div class="bar"><button class="dng" data-lrm="${path}.${i}">حذف</button></div></div>`).join("")}<div class="bar"><button data-ladd="${path}">+ إضافة ${f.rt}</button></div></div>`}
+ return `<label>${f.l}</label><input type="${f.t==="n"?"number":"text"}" ${f.t==="n"?'inputmode="decimal"':""} ${at}${f.g?` data-lcnt="${base}.${f.g}"`:""} value="${esc(v)}">`;
+}
+const phBlock=(path,arr)=>`<div class="bar"><button data-lcam="${path}">📷 التقاط صورة</button><button data-lgal="${path}">🖼️ اختيار من الجهاز</button></div><div class="ph">${(arr||[]).map((z,j)=>`<figure><img src="${z.d||"/_blob/"+z.id}" alt=""><input placeholder="تعليق / بيانات" data-L="${path}.${j}.cap" value="${esc(z.cap)}"><button class="dng" data-ldp="${path}.${j}">حذف</button></figure>`).join("")}</div>`;
+function renderHome(){
+ $("#app").innerHTML=`<section class="card"><h2>اختر الشركة لبدء معاينة جديدة</h2><div class="co"><button class="pri big" data-newco="electrex">Electrex</button><button class="pri big" data-newco="loxone">Loxone</button></div></section>${visCard()}`;
+ listVisits();
+}
+function renderLox(){
+ const s=S.site,SB="site";
+ const pts=S.points.map((p,i)=>{
+  const b="points."+i;if(p.ty&&p.ty[0]!==p.op)p.ty="";
+  return `<details class="pt" data-tp="${i}" ${p._c?"":"open"}><summary>${i+1}. ${esc(p.name)||"نقطة جديدة"}</summary><div>
+ <label>اسم النقطة</label><input type="text" data-L="${b}.name" data-sum="${i}" value="${esc(p.name)}">
+ <div class="g2"><div><label>المبنى</label><input type="text" data-L="${b}.bld" value="${esc(p.bld)}"></div><div><label>الطابق</label><input type="text" data-L="${b}.flr" value="${esc(p.flr)}"></div></div>
+ <label>الغرفة / الموقع</label><input type="text" data-L="${b}.room" value="${esc(p.room)}">
+ ${lf(OPF,p,b)}${p.op?lf(p.op==="m"?TYM:TYC,p,b):""}
+ ${p.ty&&LS[p.ty]?LS[p.ty].filter(f=>lvis(f,p)).map(f=>lf(f,p,b)).join(""):""}
+ ${p.ty?`<label>الصور</label>${phBlock(b+".photos",p.photos)}<label>ملاحظات (Notes)</label><textarea data-L="${b}.notes">${esc(p.notes)}</textarea>`:""}
+ <div class="bar"><button class="dng" data-lpd="${i}">حذف النقطة</button></div></div></details>`}).join("");
+ $("#app").innerHTML=`<div class="bar"><button data-home="1">← الرئيسية / اختيار الشركة</button><span class="msg">Loxone</span></div>
+ <section class="card"><h2>بيانات المشروع</h2>${lf(Tt("name","اسم المشروع"),s,SB)}${lf(Tt("loc","الموقع / العنوان"),s,SB)}</section>
+ <section class="card"><h2>طلب العميل</h2>${lf(SQ_REQ,s,SB)}${lf(SQ_REQD,s,SB)}</section>
+ <section class="card"><h2>نوع المشروع</h2>${lf(SQ_PT,s,SB)}${lvis(SQ_PTO,s)?lf(SQ_PTO,s,SB):""}<label>Layout of the Project</label>${phBlock("site.layout",s.layout)}</section>
+ <h2>نقاط التحكم والمراقبة (${S.points.length})</h2>${pts}
+ <div class="bar"><button class="pri" data-lpa="1">+ إضافة نقطة تحكم / مراقبة</button></div>
+ <section class="card"><h2>التقرير</h2><label>لغة التقرير</label><select id="lang"><option value="ar" ${S.lang!=="en"?"selected":""}>العربية</option><option value="en" ${S.lang==="en"?"selected":""}>English</option></select>
+ <div class="msg">للتقرير الإنجليزي: داخل Claude الترجمة تلقائية. خارجه انسخ النصوص العربية، الصقها في Claude، ثم الصق الرد هنا.</div>
+ <div class="bar"><button id="trc">نسخ النصوص للترجمة</button></div><textarea id="trp" placeholder="الصق رد Claude هنا (JSON)"></textarea><div class="bar"><button id="trs">حفظ الترجمة</button></div>
+ <div class="bar"><button class="pri" id="exp">تصدير Word</button><button class="pri" id="pdfx">تصدير PDF</button><button id="pdf">معاينة التقرير</button><button id="bk">نسخة احتياطية</button><button id="rs">استرجاع نسخة</button></div><input type="file" id="rsf" accept=".json" hidden><div class="msg" id="msg"></div></section>`;
+}
+/* events (Loxone) */
+document.addEventListener("input",e=>{const t=e.target,L=t.dataset.l;if(!L)return;
+ if(t.type==="checkbox"){let arr=pget(S,L);if(!Array.isArray(arr)){arr=[];pset(S,L,arr)}const v=t.dataset.v,i=arr.indexOf(v);if(t.checked&&i<0)arr.push(v);if(!t.checked&&i>=0)arr.splice(i,1)}
+ else pset(S,L,t.value);
+ if(t.dataset.sum!==undefined){const sm=t.closest("details").querySelector("summary");sm.textContent=(+t.dataset.sum+1)+". "+(t.value||"نقطة جديدة")}
+ save()});
+document.addEventListener("change",e=>{const t=e.target;if(!t.dataset.lcnt)return;const n=Math.min(40,+t.value||0);let arr=pget(S,t.dataset.lcnt);if(!Array.isArray(arr)){pset(S,t.dataset.lcnt,[]);arr=pget(S,t.dataset.lcnt)}while(arr.length<n)arr.push({});render();save()});
+document.addEventListener("toggle",e=>{const t=e.target;if(t.dataset&&t.dataset.tp!==undefined&&S.points[t.dataset.tp])S.points[t.dataset.tp]._c=!t.open},true);
+const reportHtml=s=>s.co==="loxone"?loxHtml(s):repHtml(s);
+/* Loxone report model (ar / en) */
+const EN={"اسم المشروع":"Project name","الموقع / العنوان":"Location / Address","ما هو طلب العميل؟":"Customer request","تفاصيل طلب العميل":"Customer request details","ما هو نوع المشروع؟":"Project type","نوع المشروع (أخرى)":"Project type (other)","حدد نوع المشروع":"Specify the project type","طلب العميل":"Customer Requirement","نوع المشروع":"Project Type","نقاط التحكم والمراقبة":"Control & Monitoring Points","نوع العملية":"Operation type","النوع":"Type","المبنى":"Building","الطابق":"Floor","الغرفة / الموقع":"Room / Location","الصور:":"Photos:",
+"نظام تحكم ومراقبة BMS":"BMS control & monitoring system","توفير استهلاك الطاقة":"Energy saving","أخرى":"Other","مبنى سكني":"Residential building","فندق":"Hotel","منزل":"House","فيلا":"Villa","مدرسة":"School","مكتب":"Office",
+"هل يوجد Water Meter مركب بالفعل؟":"Is a Water Meter already installed?","صورة Nameplate":"Nameplate photo","موقع العداد":"Meter location","أقرب جهاز يمكن تركيب جهاز Loxone بجواره":"Nearest device where a Loxone device can be installed","هل جميع نقاط المياه المطلوب مراقبتها تحتوي على عدادات؟":"Do all the water points to be monitored have meters?","بيانات نقاط المراقبة (كل نقطة مستقلة)":"Monitoring points data (each point separate)","نقطة مراقبة":"Monitoring point","صورة Nameplate لهذا العداد":"Nameplate photo of this meter","الموقع المطلوب تركيب الحساس فيه":"Required sensor installation location",
+"نوع المكان":"Place type","اسم أو موقع الغرفة":"Room name or location","موقع الغرفة":"Room location","هل يوجد Temperature Sensor مركب بالفعل؟":"Is a Temperature Sensor already installed?","صورة الملصق أو Nameplate":"Label / Nameplate photo",
+"هل يوجد Smoke Detector مركب بالفعل؟":"Is a Smoke Detector already installed?","مكان التركيب المطلوب":"Required installation location","وصف المطلوب مراقبته":"Description of what needs to be monitored",
+"نوع وحدات الإضاءة":"Fixture type","نوع التحكم الحالي":"Current control type","طريقة التعتيم":"Dimming method","نوع التحكم المطلوب":"Required control type",
+"نوع نظام التكييف":"AC system type","الشركات والموديلات":"Brands and models","شركة / موديل":"Brand / model","صورة Nameplate لهذا الموديل":"Nameplate photo of this model","طريقة التحكم المتاحة":"Available control method","الوظائف المطلوبة":"Required functions","إجمالي عدد الأنظمة والوحدات":"Total number of systems and units","عدد الوحدات في كل غرفة":"Number of units per room","عدد الوحدات في كل طابق":"Number of units per floor","هل يوجد Central Controller / Gateway؟":"Is there a Central Controller / Gateway?","بروتوكول الاتصال المتاح":"Available communication protocol","وظائف التحكم والمراقبة المطلوبة":"Required control and monitoring functions","إجمالي عدد وحدات FCU":"Total number of FCU units","الشركة المصنعة والموديل الخاص بالـ Controller":"Controller brand & model","صورة Nameplate الخاصة بالـ Controller":"Controller nameplate photo","وظائف التحكم المطلوبة":"Required control functions","وظائف المراقبة المطلوبة":"Required monitoring functions","إجمالي عدد وحدات AHU":"Total number of AHU units","عدد وحدات AHU في كل طابق":"Number of AHU units per floor","طريقة التحكم في المروحة":"Fan control method","عدد وحدات Chiller":"Number of Chiller units",
+"هل يوجد نظام قفل أو Access Control حالي؟":"Is there an existing lock or Access Control system?","مواقع الأبواب":"Door locations","نوع الستائر أو التظليل":"Blinds / shading type","مكان التركيب":"Installation location",
+"حمامات السباحة (يمكن إضافة أكثر من حمام)":"Swimming pools","حمام سباحة":"Swimming pool","اسم / رقم الحمام":"Pool name / number","تفاصيل نظام الفلاتر":"Filter system details","المشكلات الموجودة":"Existing problems","وظائف المراقبة والتحكم المطلوبة":"Required monitoring and control functions","وصف النظام أو الجزء المطلوب التحكم فيه":"Description of the system or part to be controlled"};
+const enOf=l=>{if(EN[l])return EN[l];const ar=/[\u0600-\u06FF]/,d=l.split(" – ");if(d.length>1&&!ar.test(d[0]))return d[0].trim();
+ const ps=[...l.matchAll(/\(([^()]+)\)/g)].map(m=>m[1]).filter(s=>/[A-Za-z]/.test(s)&&!ar.test(s));return ps.length?ps[ps.length-1]:l};
+function fval(f,o,T,E){const v=o[f.k],lv=x=>{const z=optsOf(f.o).find(q=>q[0]===String(x));return z?T(z[1]):""};
+ if(f.t==="y")return v==="1"?(E?"Yes":"نعم"):v==="0"?(E?"No":"لا"):NP;
+ if(f.t==="s")return lv(v)||NP;
+ if(f.t==="ms")return Array.isArray(v)&&v.length?v.map(x=>lv(x)||x).join(E?", ":"، "):NP;
+ if(f.t==="np"){const n=(o[f.k+"_ph"]||[]).length;return String(v||"").trim()||(n?(E?"See attached photo":"انظر الصورة المرفقة"):NP)}
+ return String(v??"").trim()||NP}
+function litems(fields,o,ph,T,E){const items=[];
+ for(const f of fields){if(!lvis(f,o))continue;
+  if(f.t==="h"){items.push({h:T(f.l)});continue}
+  if(f.t==="rep"){const rows=o[f.k]||[];if(!rows.length){items.push({l:T(f.l),v:NP});continue}items.push({h:T(f.l)});
+   rows.forEach((r,i)=>{const sub={title:T(f.rt)+" "+(i+1),items:[],photos:[]};sub.items=litems(f.sub,r,sub.photos,T,E);sub.photos=sub.photos.filter(z=>z.d);items.push({sub})});continue}
+  items.push({l:T(f.l),v:fval(f,o,T,E)});
+  if(f.t==="np")ph.push(...(o[f.k+"_ph"]||[]).map(z=>({...z,cap:z.cap||T(f.l)})))}
+ return items}
+function loxModel(S){
+ const E=S.lang==="en",T=E?enOf:(l=>l),s=S.site,lab=(o,v)=>{const z=optsOf(o).find(q=>q[0]===v);return z?T(z[1]):""},tx=v=>String(v||"").trim()||NP;
+ const M={E,T,info:[[T("اسم المشروع"),tx(s.name)],[T("الموقع / العنوان"),tx(s.loc)]],
+  req:[[T("ما هو طلب العميل؟"),Array.isArray(s.req)&&s.req.length?s.req.map(v=>lab(SQ_REQ.o,v)).join(E?", ":"، "):NP],[T("تفاصيل طلب العميل"),tx(s.reqd)]],
+  proj:[[T("ما هو نوع المشروع؟"),lab(SQ_PT.o,s.ptype)||NP]],layout:(s.layout||[]).filter(f=>f.d),points:[]};
+ if(s.ptype==="oth")M.proj.push([T("نوع المشروع (أخرى)"),tx(s.ptypeo)]);
+ S.points.forEach((p,i)=>{const ph=[...(p.photos||[])];
+  const items=[{l:T("نوع العملية"),v:lab(OPF.o,p.op)||NP},{l:T("النوع"),v:lab(p.op==="m"?MON:CTL,p.ty)||NP},{l:T("المبنى"),v:tx(p.bld)},{l:T("الطابق"),v:tx(p.flr)},{l:T("الغرفة / الموقع"),v:tx(p.room)}];
+  if(p.ty&&LS[p.ty])items.push(...litems(LS[p.ty],p,ph,T,E));
+  items.push({l:T("ملاحظات (Notes)"),v:tx(p.notes)});
+  M.points.push({title:(i+1)+". "+(p.name||"—"),items,photos:ph.filter(f=>f.d)})});
+ return M}
+function loxHtml(S){const M=loxModel(S),E=M.E,T=M.T;
+ const tb=r=>`<table>${r.map(z=>`<tr><th>${esc(z[0])}</th><td>${esc(z[1])}</td></tr>`).join("")}</table>`;
+ const imgs=a=>a.filter(f=>f.d).map(f=>`<figure><img src="${f.d}" alt=""><figcaption>${esc(f.cap)}</figcaption></figure>`).join("");
+ const ih=its=>{let out="",buf=[];const fl=()=>{if(buf.length)out+=tb(buf);buf=[]};
+  for(const it of its){if(it.h){fl();out+=`<h4>${esc(it.h)}</h4>`}else if(it.sub){fl();out+=`<div class="subb"><h4>${esc(it.sub.title)}</h4>${ih(it.sub.items)}<div class="ph2">${imgs(it.sub.photos)}</div></div>`}else buf.push([it.l,it.v])}
+  fl();return out};
+ return `<div dir="${E?"ltr":"rtl"}" lang="${E?"en":"ar"}"><section class="blk"><h1>${E?"Site Survey Report – Loxone":"تقرير معاينة موقع – Loxone"}</h1><p class="msg">GreenSpire | ${E?"Date":"التاريخ"}: ${new Date().toLocaleDateString(E?"en-GB":"ar-EG")}</p>${tb(M.info)}<h2>${T("طلب العميل")}</h2>${tb(M.req)}<h2>${T("نوع المشروع")}</h2>${tb(M.proj)}</section>${M.layout.length?`<section class="blk"><h2>Layout of the Project</h2>${M.layout.map(f=>`<figure class="lay"><img src="${f.d}" alt=""></figure>`).join("")}</section>`:""}${M.points.map((p,i)=>`<section class="blk">${i?"":`<h2>${T("نقاط التحكم والمراقبة")} (${M.points.length})</h2>`}<h3>${esc(p.title)}</h3>${ih(p.items)}<div class="ph2">${imgs(p.photos)}</div></section>`).join("")}</div>`}
+function loxDoc(S){
+ const D=docx,M=loxModel(S),E=M.E,T=M.T,rtl=!E,A=D.AlignmentType.START,HL=D.HeadingLevel;
+ const run=(t,o={})=>new D.TextRun({text:String(t),font:"Arial",rightToLeft:rtl,...o});
+ const par=(t,o={},ro={})=>new D.Paragraph({bidirectional:rtl,alignment:A,spacing:{after:80},...o,children:[run(t,ro)]});
+ const hd=(t,l,b)=>new D.Paragraph({bidirectional:rtl,alignment:A,heading:l,keepNext:true,spacing:{before:b,after:80},children:[run(t,{bold:true,size:l===HL.HEADING_2?28:l===HL.HEADING_3?24:22})]});
+ const cell=(t,w,sh)=>new D.TableCell({width:{size:w,type:D.WidthType.DXA},shading:sh?{type:D.ShadingType.CLEAR,fill:"E8F3E0",color:"auto"}:undefined,margins:{top:60,bottom:60,left:100,right:100},children:[par(t,{spacing:{after:0}},sh?{bold:true}:{})]});
+ const tbl=r=>new D.Table({width:{size:9000,type:D.WidthType.DXA},columnWidths:[3600,5400],visuallyRightToLeft:rtl,rows:r.map(x=>new D.TableRow({children:[cell(x[0],3600,true),cell(x[1],5400,false)]}))});
+ const u8=d=>{const b=atob(d.split(",")[1]),u=new Uint8Array(b.length);for(let k=0;k<b.length;k++)u[k]=b.charCodeAt(k);return u};
+ const imgPar=(f,w)=>new D.Paragraph({alignment:A,bidirectional:rtl,spacing:{after:60},children:[new D.ImageRun({data:u8(f.d),type:"jpg",transformation:{width:w,height:Math.round(w*f.h/f.w)}})]});
+ const noB={style:D.BorderStyle.NONE,size:0,color:"FFFFFF"},nb4={top:noB,bottom:noB,left:noB,right:noB};
+ const grid=list=>{const rows=[];for(let i=0;i<list.length;i+=3){const ch=list.slice(i,i+3);while(ch.length<3)ch.push(null);
+  rows.push(new D.TableRow({cantSplit:true,children:ch.map(f=>new D.TableCell({width:{size:3000,type:D.WidthType.DXA},borders:nb4,margins:{top:40,bottom:80,left:60,right:60},children:f?[imgPar(f,185),...(f.cap?[par(f.cap,{spacing:{after:0}},{size:16,color:"555555"})]:[])]:[par("",{spacing:{after:0}})]}))}))}
+  return new D.Table({width:{size:9000,type:D.WidthType.DXA},columnWidths:[3000,3000,3000],visuallyRightToLeft:rtl,borders:{...nb4,insideHorizontal:noB,insideVertical:noB},rows})};
+ const items=its=>{const out=[];let buf=[];const fl=()=>{if(buf.length){out.push(tbl(buf));buf=[]}};
+  for(const it of its){if(it.h){fl();out.push(hd(it.h,HL.HEADING_4,160))}
+   else if(it.sub){fl();out.push(hd(it.sub.title,HL.HEADING_4,200),...items(it.sub.items));if(it.sub.photos.length)out.push(grid(it.sub.photos),par("",{spacing:{after:40}}))}
+   else buf.push([it.l,it.v])}
+  fl();return out};
+ const kids=[new D.Paragraph({bidirectional:rtl,alignment:A,spacing:{after:60},children:[run(E?"Site Survey Report – Loxone":"تقرير معاينة موقع – Loxone",{bold:true,size:36,color:"3F7A2A"})]}),par("GreenSpire  |  "+(E?"Date":"التاريخ")+": "+new Date().toLocaleDateString(E?"en-GB":"ar-EG"),{spacing:{after:200}},{color:"555555",size:20}),tbl(M.info),hd(T("طلب العميل"),HL.HEADING_2,300),tbl(M.req),hd(T("نوع المشروع"),HL.HEADING_2,300),tbl(M.proj)];
+ if(M.layout.length){kids.push(hd("Layout of the Project",HL.HEADING_2,300));M.layout.forEach(f=>kids.push(imgPar(f,430)))}
+ kids.push(hd(T("نقاط التحكم والمراقبة")+" ("+M.points.length+")",HL.HEADING_2,300));
+ M.points.forEach(p=>{kids.push(hd(p.title,HL.HEADING_3,240),...items(p.items));if(p.photos.length)kids.push(par(T("الصور:"),{spacing:{before:120,after:60},keepNext:true},{bold:true}),grid(p.photos),par("",{spacing:{after:60}}))});
+ return new D.Document({styles:{default:{document:{run:{font:"Arial",size:22}}}},sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1200,bottom:1000,left:1440,right:1440}}},children:kids}]});
+}
+
+(async()=>{let d=await load();if(!d){try{d=JSON.parse(localStorage.getItem("es_txt"))}catch(e){}}
+ if(d&&d.site&&d.points){S=d;if(!S.co)S.co="electrex";if(!S.vid)S.vid=blank().vid;if(S.co!=="loxone")S.points.forEach(p=>{if(p.kind===undefined)p.kind="el"});if(S.site.name||S.points.length)saveLocal()}
+ render();stat("جاهز");listVisits();cloudInit();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}})();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&CL){clearTimeout(cTm);sync()}});
+</script>
+</body>
+</html>
